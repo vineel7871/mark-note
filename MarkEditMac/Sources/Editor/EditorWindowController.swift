@@ -1,3 +1,4 @@
+
 //
 //  EditorWindowController.swift
 //  MarkEditMac
@@ -6,6 +7,7 @@
 //
 
 import AppKit
+import MarkEditMac
 
 final class EditorWindowController: NSWindowController, NSWindowDelegate {
   var autosavedFrame: CGRect?
@@ -24,6 +26,15 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     windowFrameAutosaveName = "Editor"
     window?.setFrameUsingName(windowFrameAutosaveName)
     saveWindowRect()
+    
+    let splitViewController = MainSplitViewController()
+    let sidebar = NSSplitViewItem(sidebarWithViewController: SidebarViewController())
+    let editor = NSSplitViewItem(viewController: EditorViewController())
+    
+    splitViewController.addSplitViewItem(sidebar)
+    splitViewController.addSplitViewItem(editor)
+    
+    contentViewController = splitViewController
   }
 
   func windowDidBecomeMain(_ notification: Notification) {
@@ -73,7 +84,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
 private extension EditorWindowController {
   var editorViewController: EditorViewController? {
-    contentViewController as? EditorViewController
+    (contentViewController as? MainSplitViewController)?.splitViewItems.last?.viewController as? EditorViewController
   }
 
   func saveWindowRect() {

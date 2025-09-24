@@ -1,3 +1,4 @@
+
 //
 //  AppDelegate.swift
 //  MarkEditMac
@@ -62,6 +63,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   @IBOutlet weak var modernStrikethroughItem: NSMenuItem?
   @IBOutlet weak var modernFloatOnTopItem: NSMenuItem?
   // Items used for AppDesign.menuIconEvolution
+
+  @IBOutlet weak var openFolderItem: NSMenuItem?
 
   private var appearanceObservation: NSKeyValueObservation?
   private var settingsWindowController: NSWindowController?
@@ -194,4 +197,25 @@ private extension AppDelegate {
       settingsWindowController?.showWindow(self)
     }
   }
+
+  @IBAction func openFolder(_ sender: Any?) {
+    let openPanel = NSOpenPanel()
+    openPanel.canChooseFiles = false
+    openPanel.canChooseDirectories = true
+    openPanel.allowsMultipleSelection = false
+
+    openPanel.begin { (result) in
+      if result == .OK, let url = openPanel.url {
+        // Post a notification with the selected folder URL
+        NotificationCenter.default.post(
+          name: .didOpenFolder,
+          object: url
+        )
+      }
+    }
+  }
+}
+
+extension Notification.Name {
+  static let didOpenFolder = Notification.Name("didOpenFolder")
 }
